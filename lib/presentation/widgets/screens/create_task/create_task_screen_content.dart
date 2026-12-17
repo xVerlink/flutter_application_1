@@ -1,118 +1,141 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_application_1/assets/app_strings.dart';
 import 'package:flutter_application_1/domain/model/task.dart';
 import 'package:intl/intl.dart';
 
-class CreateTaskScreenContent extends StatelessWidget {
+class CreateTaskScreenContent extends StatefulWidget {
   const CreateTaskScreenContent({super.key});
+
+  @override
+  State<CreateTaskScreenContent> createState() =>
+      _CreateTaskScreenContentState();
+}
+
+class _CreateTaskScreenContentState extends State<CreateTaskScreenContent> {
+  final TextEditingController _titleFieldController = TextEditingController();
+  final TextEditingController _descriptionFieldController = TextEditingController();
+  final TextEditingController _dateFieldController = TextEditingController();
+  TaskStatus _status = TaskStatus.toDo;
+
+  @override
+  void dispose() {
+    _titleFieldController.dispose();
+    _descriptionFieldController.dispose();
+    _dateFieldController.dispose();
+    super.dispose();
+  }
+
+  void _setStatus(TaskStatus status) {
+    setState(() {
+      _status = status;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(AppStrings.name),
-          const SizedBox(height: 8),
-          TextField(
-            decoration: const InputDecoration(
-              hintText: AppStrings.createTaskTitleHint,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(15)),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(AppStrings.name),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _titleFieldController,
+              decoration: const InputDecoration(
+                hintText: AppStrings.createTaskTitleHint,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(15)),
+                ),
+                floatingLabelBehavior: FloatingLabelBehavior.never,
               ),
-              floatingLabelBehavior: FloatingLabelBehavior.never,
+              maxLines: 1,
             ),
-            maxLines: 1,
-          ),
-          const SizedBox(height: 32),
-
-          Text(AppStrings.description),
-          const SizedBox(height: 8),
-          TextField(
-            decoration: const InputDecoration(
-              hintText: AppStrings.createTaskDescriptionHint,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(15)),
+            const SizedBox(height: 32),
+      
+            Text(AppStrings.description),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _descriptionFieldController,
+              decoration: const InputDecoration(
+                hintText: AppStrings.createTaskDescriptionHint,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(15)),
+                ),
+                floatingLabelBehavior: FloatingLabelBehavior.never,
               ),
-              floatingLabelBehavior: FloatingLabelBehavior.never,
+              maxLines: 5,
             ),
-            maxLines: 5,
-          ),
-          const SizedBox(height: 32),
-
-          Text(AppStrings.status),
-          const TaskStatusTabs(),
-          const SizedBox(height: 32),
-
-          Text(AppStrings.deadline),
-          const SizedBox(height: 8),
-          const DateInputField(),
-          ElevatedButton(
-            onPressed: () {},
-            child: Text('Создать задачу')
-          )
-        ],
-      ),
+            const SizedBox(height: 32),
+      
+            Text(AppStrings.status),
+            TaskStatusTabs(
+              selected: _status,
+              onChanged: _setStatus,
+            ),
+            const SizedBox(height: 32),
+      
+            Text(AppStrings.deadline),
+            const SizedBox(height: 8),
+            DateInputField(dateFieldController: _dateFieldController),
+      
+            SizedBox(height: 32),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.black,
+                foregroundColor: Colors.white
+              ),
+              onPressed: () {},
+              child: Text(AppStrings.createTask)
+            ),
+          ],
+        ),
     );
   }
 }
 
-class TaskStatusTabs extends StatefulWidget {
-  const TaskStatusTabs({super.key});
+class TaskStatusTabs extends StatelessWidget {
+  final TaskStatus _selected;
+  final ValueChanged<TaskStatus> onChanged;
 
-  @override
-  State<TaskStatusTabs> createState() => _TaskStatusTabsState();
-}
-
-class _TaskStatusTabsState extends State<TaskStatusTabs> {
-  TaskStatus selected = TaskStatus.toDo;
+  const TaskStatusTabs({
+    required this._selected,
+    required this.onChanged,
+    super.key
+  });
 
   @override
   Widget build(BuildContext context) {
     return SegmentedButton<TaskStatus>(
       segments: const [
-        ButtonSegment(
-          value: TaskStatus.toDo,
-          label: Text(AppStrings.toDo),
-        ),
+        ButtonSegment(value: TaskStatus.toDo, label: Text(AppStrings.toDo)),
         ButtonSegment(
           value: TaskStatus.inProgress,
           label: Text(AppStrings.inProgress),
         ),
-        ButtonSegment(
-          value: TaskStatus.done,
-          label: Text(AppStrings.done),
-        ),
+        ButtonSegment(value: TaskStatus.done, label: Text(AppStrings.done)),
       ],
-      selected: {selected},
-      onSelectionChanged: (value) {
-        setState(() {
-          selected = value.first;
-        });
-      },
+      selected: {_selected},
+      onSelectionChanged: (value) => onChanged(value.first),
       showSelectedIcon: false,
     );
   }
 }
 
 class DateInputField extends StatefulWidget {
-  const DateInputField({super.key});
+  final TextEditingController dateFieldController;
+  const DateInputField({required this.dateFieldController, super.key});
 
   @override
   State<DateInputField> createState() => _DateInputFieldState();
 }
 
 class _DateInputFieldState extends State<DateInputField> {
-  final TextEditingController controller = TextEditingController();
+  final GlobalKey<FormFieldState<String>> _dateFieldKey =
+      GlobalKey<FormFieldState<String>>();
   final DateFormat _dateFormat = DateFormat('dd.MM.yyyy');
-
-  final GlobalKey<FormFieldState<String>> _fieldKey = GlobalKey<FormFieldState<String>>();
-
-  DateTime? selectedDate;
 
   Future<void> _selectedDate() async {
     final now = DateUtils.dateOnly(DateTime.now());
@@ -125,11 +148,9 @@ class _DateInputFieldState extends State<DateInputField> {
 
     if (pickedDate != null) {
       setState(() {
-        selectedDate = pickedDate;
-        controller.text = _dateFormat.format(pickedDate);
+        widget.dateFieldController.text = _dateFormat.format(pickedDate);
+        _dateFieldKey.currentState?.didChange(widget.dateFieldController.text);
       });
-
-      _fieldKey.currentState?.didChange(controller.text);
     }
   }
 
@@ -139,7 +160,7 @@ class _DateInputFieldState extends State<DateInputField> {
     }
 
     if (value.length != 10) {
-      return null;
+      return AppStrings.enterTheCorrectDate;
     }
 
     try {
@@ -157,43 +178,24 @@ class _DateInputFieldState extends State<DateInputField> {
     }
   }
 
-  void _onDateChanged(String value) {
-    if (value.length == 10) {
-      try {
-        final date = _dateFormat.parseStrict(value);
-
-        selectedDate = date;
-      } catch (e) {
-        selectedDate = null;
-      }
-    } else {
-      selectedDate = null;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return TextFormField(
-      key: _fieldKey,
-      controller: controller,
+      key: _dateFieldKey,
+      controller: widget.dateFieldController,
       keyboardType: TextInputType.number,
-      inputFormatters: [
-        DateInputFormatter(),
-      ],
+      inputFormatters: [DateInputFormatter()],
       autovalidateMode: AutovalidateMode.onUserInteraction,
       decoration: InputDecoration(
         hintText: AppStrings.inputDate,
         helperText: AppStrings.dateHelperText,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)),
         suffixIcon: IconButton(
           onPressed: _selectedDate,
           icon: const Icon(Icons.calendar_month_outlined),
         ),
       ),
       validator: _validateDate,
-      onChanged: _onDateChanged,
     );
   }
 }
@@ -224,9 +226,7 @@ class DateInputFormatter extends TextInputFormatter {
 
     return TextEditingValue(
       text: formattedString,
-      selection: TextSelection.collapsed(
-        offset: formattedString.length,
-      ),
+      selection: TextSelection.collapsed(offset: formattedString.length),
     );
   }
 }

@@ -8,9 +8,7 @@ class CreateTaskScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.all(16),
-      child: Scaffold(
+    return Scaffold(
         resizeToAvoidBottomInset: true,
         appBar: AppBar(
           leading: IconButton(onPressed: context.pop, icon: Icon(Icons.close)),
@@ -23,7 +21,6 @@ class CreateTaskScreen extends StatelessWidget {
         body: SingleChildScrollView(
           child: CreateTaskScreenContent()
         ),
-      ),
-    );
+      );
   }
 }

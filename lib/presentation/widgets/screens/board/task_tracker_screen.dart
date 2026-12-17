@@ -7,9 +7,7 @@ class TaskTrackerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.all(16),
-      child: Scaffold(
+    return Scaffold(
         appBar: AppBar(
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -31,7 +29,6 @@ class TaskTrackerScreen extends StatelessWidget {
           )
         ),
         body: BoardScreenContent(),
-      )
-    );
+      );
   }
 }
