@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/assets/app_strings.dart';
 import 'package:flutter_application_1/domain/model/task.dart';
-import 'package:flutter_application_1/presentation/notifier/list_notifier.dart';
+import 'package:flutter_application_1/presentation/notifier/tasks_notifier.dart';
 import 'package:flutter_application_1/presentation/widgets/screens/board/view_board_item_card.dart';
 import 'package:flutter_boardview/board_item.dart';
 import 'package:flutter_boardview/board_list.dart';
@@ -14,7 +14,7 @@ class TaskBoard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final viewModel = context.watch<ListNotifier>();
+    final viewModel = context.watch<TasksNotifier>();
     final List<Task> tasksToDo = viewModel.tasksToDo;
     final List<Task> tasksInProgress = viewModel.tasksInProgress;
     final List<Task> tasksDone = viewModel.tasksDone;

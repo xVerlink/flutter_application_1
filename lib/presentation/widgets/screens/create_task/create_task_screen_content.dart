@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_application_1/assets/app_strings.dart';
 import 'package:flutter_application_1/domain/model/task.dart';
+import 'package:flutter_application_1/presentation/notifier/tasks_notifier.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 
 class CreateTaskScreenContent extends StatefulWidget {
   const CreateTaskScreenContent({super.key});
@@ -32,6 +35,48 @@ class _CreateTaskScreenContentState extends State<CreateTaskScreenContent> {
     });
   }
 
+  Widget _buildTextField(int maxLines, TextEditingController controller) {
+    return TextField(
+              controller: controller,
+              decoration: const InputDecoration(
+                hintText: AppStrings.createTaskDescriptionHint,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(15)),
+                ),
+                floatingLabelBehavior: FloatingLabelBehavior.never,
+              ),
+              maxLines: maxLines,
+            );
+  }
+
+  Widget _buildCreateTaskButton() {
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: _titleFieldController,
+      builder: (context, value, child) {
+        final enabled = value.text.trim().isNotEmpty;
+
+        return ElevatedButton(
+          style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.black,
+                foregroundColor: Colors.white
+              ),
+          onPressed: enabled ? _addTask : null,
+          child: Text(AppStrings.createTask)
+        );
+      }
+    );
+  }
+
+  void _addTask() {
+    context.read<TasksNotifier>().addTask(
+      _titleFieldController.text,
+      _descriptionFieldController.text,
+      _dateFieldController.text,
+     _status
+    );
+    context.pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -42,32 +87,12 @@ class _CreateTaskScreenContentState extends State<CreateTaskScreenContent> {
           children: [
             Text(AppStrings.name),
             const SizedBox(height: 8),
-            TextField(
-              controller: _titleFieldController,
-              decoration: const InputDecoration(
-                hintText: AppStrings.createTaskTitleHint,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(15)),
-                ),
-                floatingLabelBehavior: FloatingLabelBehavior.never,
-              ),
-              maxLines: 1,
-            ),
+            _buildTextField(1, _titleFieldController),
             const SizedBox(height: 32),
       
             Text(AppStrings.description),
             const SizedBox(height: 8),
-            TextField(
-              controller: _descriptionFieldController,
-              decoration: const InputDecoration(
-                hintText: AppStrings.createTaskDescriptionHint,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(15)),
-                ),
-                floatingLabelBehavior: FloatingLabelBehavior.never,
-              ),
-              maxLines: 5,
-            ),
+            _buildTextField(5, _descriptionFieldController),
             const SizedBox(height: 32),
       
             Text(AppStrings.status),
@@ -82,14 +107,7 @@ class _CreateTaskScreenContentState extends State<CreateTaskScreenContent> {
             DateInputField(dateFieldController: _dateFieldController),
       
             SizedBox(height: 32),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.black,
-                foregroundColor: Colors.white
-              ),
-              onPressed: () {},
-              child: Text(AppStrings.createTask)
-            ),
+            _buildCreateTaskButton()
           ],
         ),
     );
