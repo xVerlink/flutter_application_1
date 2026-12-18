@@ -69,11 +69,11 @@ class _CreateTaskScreenContentState extends State<CreateTaskScreenContent> {
 
   void _addTask() {
     context.read<TasksNotifier>().addTask(
-      _titleFieldController.text,
-      _descriptionFieldController.text,
-      DateFormat('dd.MM.yyyy').format(DateTime.now()),
-      _dateFieldController.text,
-     _status
+      title: _titleFieldController.text,
+      description: _descriptionFieldController.text,
+      createdAt: DateFormat('dd.MM.yyyy').format(DateTime.now()),
+      deadline: _dateFieldController.text,
+     status: _status
     );
     context.pop();
   }

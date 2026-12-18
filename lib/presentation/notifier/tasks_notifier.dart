@@ -1,28 +1,49 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/domain/model/task.dart';
+import 'package:flutter_application_1/domain/usecase/add_task_use_case.dart';
+import 'package:flutter_application_1/domain/usecase/watch_tasks_use_case.dart';
 
 class TasksNotifier extends ChangeNotifier {
-  final List<Task> tasks = [];
+  final AddTaskUseCase addTaskUseCase;
+  final WatchTasksUseCase watchTasksUseCase;
+  late final StreamSubscription<List<Task>> _subscription;
+  List<Task> _tasks = [];
 
-  List<Task> get tasksToDo => List.unmodifiable(tasks.where((task) => task.status == TaskStatus.toDo));
-  List<Task> get tasksInProgress => List.unmodifiable(tasks.where((task) => task.status == TaskStatus.inProgress));
-  List<Task> get tasksDone => List.unmodifiable(tasks.where((task) => task.status == TaskStatus.done));
+  TasksNotifier({
+    required this.addTaskUseCase,
+    required this.watchTasksUseCase
+  }) {
+    _subscription = watchTasksUseCase.watchTasks().listen((tasks) {
+      _tasks = tasks;
+      notifyListeners();
+    });
+  }
 
-  void addTask(
-    String title,
-    String description,
-    String createdAt,
-    String deadline,
-    TaskStatus status,
-  ) {
-    tasks.add(
-      Task(
-        title: title,
-        description: description,
-        createdAt: createdAt,
-        deadline: deadline,
-        status: status,
-      ),
+
+  List<Task> get tasksToDo => List.unmodifiable(_tasks.where((task) => task.status == TaskStatus.toDo));
+  List<Task> get tasksInProgress => List.unmodifiable(_tasks.where((task) => task.status == TaskStatus.inProgress));
+  List<Task> get tasksDone => List.unmodifiable(_tasks.where((task) => task.status == TaskStatus.done));
+
+  Future<void> addTask({
+    required String title,
+    required String description,
+    required String createdAt,
+    required String deadline,
+    required TaskStatus status,
+  }) {
+    return addTaskUseCase.addTask(
+    title,
+    description,
+    createdAt,
+    deadline, status
     );
+  }
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
   }
 }
