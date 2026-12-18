@@ -7,6 +7,7 @@ import 'package:flutter_boardview/board_item.dart';
 import 'package:flutter_boardview/board_list.dart';
 import 'package:flutter_boardview/boardview.dart';
 import 'package:flutter_boardview/boardview_controller.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 class TaskBoard extends StatelessWidget {
@@ -24,14 +25,14 @@ class TaskBoard extends StatelessWidget {
     return BoardView(
       boardViewController: boardViewController,
       lists: [
-        _createBoardList(AppStrings.toDo, tasksToDo),
-        _createBoardList(AppStrings.inProgress, tasksInProgress),
-        _createBoardList(AppStrings.done, tasksDone)
+        _createBoardList(AppStrings.toDo, tasksToDo, context),
+        _createBoardList(AppStrings.inProgress, tasksInProgress, context),
+        _createBoardList(AppStrings.done, tasksDone, context)
       ],
     );
   }
 
-  BoardList _createBoardList(String title, List<Task> tasks) {
+  BoardList _createBoardList(String title, List<Task> tasks, BuildContext context) {
     return BoardList(
       headerBackgroundColor: Colors.black,
       backgroundColor: const Color.fromARGB(255, 233, 226, 226),
@@ -44,8 +45,10 @@ class TaskBoard extends StatelessWidget {
       items: tasks.map((task) {
         return BoardItem(
           item: ViewBoardItemCard(
-            taskTitle: task.title,
-            taskDescription: task.description,
+            title: task.title,
+            description: task.description,
+            deadline: task.deadline,
+            onTap: () => context.push('/task/${task.id}'),
           ),
         );
       }).toList(),

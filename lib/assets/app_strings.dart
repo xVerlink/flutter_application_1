@@ -16,4 +16,6 @@ class AppStrings {
   static const String dateHelperText = 'Введите дату в формате дд.мм.гггг';
   static const String dateCannotBeInThePast = 'Дата не может быть в прошлом';
   static const String enterTheCorrectDate = 'Введите корректную дату';
+  static const String task = 'Задача';
+  static const String createdAt = 'Создана';
 }

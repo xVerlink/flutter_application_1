@@ -25,6 +25,7 @@ class TasksNotifier extends ChangeNotifier {
   List<Task> get tasksToDo => List.unmodifiable(_tasks.where((task) => task.status == TaskStatus.toDo));
   List<Task> get tasksInProgress => List.unmodifiable(_tasks.where((task) => task.status == TaskStatus.inProgress));
   List<Task> get tasksDone => List.unmodifiable(_tasks.where((task) => task.status == TaskStatus.done));
+  Task taskById(int id) => _tasks.firstWhere((t) => t.id == id);
 
   Future<void> addTask({
     required String title,
