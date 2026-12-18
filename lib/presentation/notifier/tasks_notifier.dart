@@ -12,6 +12,7 @@ class TasksNotifier extends ChangeNotifier {
     String title,
     String description,
     String createdAt,
+    String deadline,
     TaskStatus status,
   ) {
     tasks.add(
@@ -19,6 +20,7 @@ class TasksNotifier extends ChangeNotifier {
         title: title,
         description: description,
         createdAt: createdAt,
+        deadline: deadline,
         status: status,
       ),
     );

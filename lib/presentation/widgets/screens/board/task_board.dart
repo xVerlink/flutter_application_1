@@ -34,7 +34,7 @@ class TaskBoard extends StatelessWidget {
   BoardList _createBoardList(String title, List<Task> tasks) {
     return BoardList(
       headerBackgroundColor: Colors.black,
-      backgroundColor: Colors.white,
+      backgroundColor: const Color.fromARGB(255, 233, 226, 226),
       header: [
         Text(
           title,
