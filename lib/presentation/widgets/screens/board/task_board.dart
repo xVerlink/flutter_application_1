@@ -13,6 +13,12 @@ import 'package:provider/provider.dart';
 class TaskBoard extends StatelessWidget {
   const TaskBoard({super.key});
 
+  static const List<TaskStatus> _columns = [
+    TaskStatus.toDo,
+    TaskStatus.inProgress,
+    TaskStatus.done
+  ];
+
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<TasksNotifier>();
@@ -20,19 +26,20 @@ class TaskBoard extends StatelessWidget {
     final List<Task> tasksInProgress = viewModel.tasksInProgress;
     final List<Task> tasksDone = viewModel.tasksDone;
 
+    final notifier = context.read<TasksNotifier>();
     final BoardViewController boardViewController = BoardViewController();
 
     return BoardView(
       boardViewController: boardViewController,
       lists: [
-        _createBoardList(AppStrings.toDo, tasksToDo, context),
-        _createBoardList(AppStrings.inProgress, tasksInProgress, context),
-        _createBoardList(AppStrings.done, tasksDone, context)
+        _createBoardList(AppStrings.toDo, tasksToDo, context, notifier),
+        _createBoardList(AppStrings.inProgress, tasksInProgress, context, notifier),
+        _createBoardList(AppStrings.done, tasksDone, context, notifier)
       ],
     );
   }
 
-  BoardList _createBoardList(String title, List<Task> tasks, BuildContext context) {
+  BoardList _createBoardList(String title, List<Task> tasks, BuildContext context, TasksNotifier notifier) {
     return BoardList(
       headerBackgroundColor: Colors.black,
       backgroundColor: const Color.fromARGB(255, 233, 226, 226),
@@ -44,6 +51,11 @@ class TaskBoard extends StatelessWidget {
       ],
       items: tasks.map((task) {
         return BoardItem(
+          onDropItem: (listIndex, itemIndex, oldListIndex, oldItemIndex, state) => {
+            if (listIndex != null) {
+              notifier.moveTask(task.id, _columns[listIndex])
+            }
+          },
           item: ViewBoardItemCard(
             title: task.title,
             description: task.description,

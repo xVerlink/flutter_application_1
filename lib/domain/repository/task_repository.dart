@@ -9,4 +9,9 @@ abstract interface class TaskRepository {
     required String deadline,
     required TaskStatus status
   });
+
+  Future<void> updateTask({
+    required int id,
+    required TaskStatus status
+  });
 }

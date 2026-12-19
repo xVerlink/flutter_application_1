@@ -40,4 +40,9 @@ TaskRepositoryImpl({required this._dao});
       status: row.status
     );
   }
+
+  @override
+  Future<void> updateTask({required int id, required TaskStatus status}) async {
+    await _dao.updateStatus(id, status);
+  }
 }
